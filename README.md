@@ -22,6 +22,26 @@
 - **Installable (PWA):** add it to the home screen on Android or iPhone; it opens like an app.
 - **No sign-up:** players just type a name.
 
+## Install on your phone
+
+No Play Store or App Store needed. Focus IQ installs straight from the website.
+
+**Android (Chrome):**
+1. Open **https://focusiqgames.web.app** in Chrome.
+2. Tap the **⋮** menu (top right).
+3. Tap **Add to Home screen** (or **Install app**), then **Install**.
+4. The Focus IQ icon appears on your home screen. Tap it to open it like an app.
+
+**iPhone (Safari):**
+1. Open **https://focusiqgames.web.app** in Safari.
+2. Tap the **Share** button (square with an arrow, at the bottom).
+3. Scroll down and tap **Add to Home Screen**, then **Add**.
+4. The Focus IQ icon appears on your home screen.
+
+**Laptop (Chrome or Edge):** open the site and click the **install icon** at the right end of the address bar.
+
+To remove it, long-press the icon and choose **Uninstall** (Android) or **Remove App** (iPhone).
+
 ## Tech stack
 
 | Part | Used |
