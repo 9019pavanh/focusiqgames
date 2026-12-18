@@ -17,6 +17,7 @@
 ## Features
 
 - **Play with friends:** host a room and share its 6-digit code or link. Everyone gets the **same puzzle** in each round, and a room-only leaderboard shows who won.
+- **Rank stickers:** after each room round, every player sees a drawn sticker for their place: a person lifting a trophy for 1st, medals for 2nd and 3rd, encouragement in the middle, and a crying person under a rain cloud for last.
 - **All-time records:** every game shows the current record holder ("beat it!") and an all-time top 10.
 - **Installable (PWA):** add it to the home screen on Android or iPhone; it opens like an app.
 - **No sign-up:** players just type a name.
@@ -39,6 +40,7 @@ focusiq/
 │   ├── number-rush/index.html← Number Rush
 │   ├── rooms.js              ← host / join rooms, room leaderboard
 │   ├── records.js            ← all-time records and top 10
+│   ├── stickers.js           ← rank stickers after each room round
 │   ├── manifest.webmanifest, sw.js, icons/
 ├── firebase.json             ← hosting settings
 └── .firebaserc               ← Firebase project name

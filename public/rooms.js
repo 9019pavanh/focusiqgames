@@ -5,6 +5,7 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, s
 const app = initializeApp({apiKey:"AIzaSyBW-j2ml52dsHTWQyE56Kj6TExGN4Ow49c",authDomain:"bangalorefix.firebaseapp.com",projectId:"bangalorefix",storageBucket:"bangalorefix.firebasestorage.app",messagingSenderId:"44283741029",appId:"1:44283741029:web:9bb24b1f0d176cfd59578c"});
 const db = getFirestore(app);
 import { watchRecord, tryRecord } from "/records.js";
+import { sticker, ranks, medal } from "/stickers.js";
 const RFMT = { clash: v => v + " correct", memory: v => "level " + v, odd: v => v + " found", maths: v => v + " correct" };
 let watched = null;
 const $ = id => document.getElementById(id);
@@ -42,13 +43,18 @@ function draw(){
   const isHost = R.host === pid;
   const list = Object.entries(players).map(([id, p]) => ({ id, ...p, done: p.round === R.round && R.round > 0 && p.score != null }));
   list.sort((a, b) => (b.done - a.done) || ((b.done ? b.score : 0) - (a.done ? a.score : 0)) || a.name.localeCompare(b.name));
-  const rows = list.map(p => `<li class="${p.id === pid ? "me" : ""}"><span>${esc(p.name)}${p.id === R.host ? " (host)" : ""}</span><span>${
+  const doneL = list.filter(p => p.done), rk = ranks(doneL.map(p => p.score), (a, b) => a > b);
+  doneL.forEach((p, i) => p.rank = rk[i]);
+  const rows = list.map(p => `<li class="${p.id === pid ? "me" : ""}"><span>${p.rank ? medal(p.rank, doneL.length) : ""}${esc(p.name)}${p.id === R.host ? " (host)" : ""}</span><span>${
     p.done ? p.score + " " + UNIT[R.game] : R.round > 0 && p.round === R.round ? "playing…" : R.round > 0 ? "missed round" : "ready"}</span></li>`).join("");
   const allDone = R.round > 0 && list.every(p => p.done || p.round !== R.round);
+  const me = doneL.find(p => p.id === pid), top = doneL[0];
+  const stk = me ? sticker({ rank: me.rank, total: doneL.length, gap: top && me.rank > 1 ? (top.score - me.score) + " " + UNIT[R.game] : "", leader: top ? top.name : "", final: allDone }) : "";
   box.innerHTML = `<h3>Room <span class="code">${code}</span></h3>
     <p style="margin:4px 0">Friends join with this code${navigator.share ? "" : " or the link"}. Round ${R.round || "–"}.</p>
     <div class="row"><button class="rb alt" id="r-share">Share link</button><button class="rb alt" id="r-leave">Leave room</button></div>
     ${countdown ? `<p class="code" style="text-align:center;margin:10px 0">${countdown}</p>` : ""}
+    ${stk}
     <ol>${rows}</ol>
     ${isHost ? `<div class="row"><button class="rb" id="r-go">${R.round ? (allDone ? "Start next round" : "Start a new round now") : "Start game"}</button></div>` : `<p>${R.round && !allDone ? "Waiting for everyone to finish…" : "Waiting for the host to start…"}</p>`}
     <div class="err">${esc(err)}</div>`;
