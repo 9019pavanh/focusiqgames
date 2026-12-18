@@ -1,0 +1,17 @@
+# Firebase CLI cache and logs
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Secrets (never commit these)
+.env
+.env.*
+*serviceAccount*.json
+*-adminsdk-*.json
+
+# Python / Node / OS junk
+__pycache__/
+node_modules/
+.DS_Store
+Thumbs.db
