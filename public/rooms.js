@@ -7,29 +7,33 @@ const db = getFirestore(app);
 import { watchRecord, tryRecord, iqCard, IQ_CSS } from "/records.js";
 document.head.insertAdjacentHTML("beforeend", `<style>${IQ_CSS}</style>`);
 import { sticker, ranks, medal } from "/stickers.js";
-const RFMT = { clash: v => v + " correct", memory: v => "level " + v, odd: v => v + " found", maths: v => v + " correct" };
+const RFMT = { clash: v => v + " correct", memory: v => "level " + v, odd: v => v + " found", maths: v => v + " correct", arrow: v => v + " correct", nback: v => v + " points" };
 let watched = null;
 const $ = id => document.getElementById(id);
 const FQ = window.FQ;
-const NAMES = { clash: "Colour Clash", memory: "Memory Grid", odd: "Odd One Out", maths: "Quick Maths" };
-const START = { clash: "c-start", memory: "m-start", odd: "o-start", maths: "q-start" };
+const NAMES = { clash: "Colour Clash", memory: "Memory Grid", odd: "Odd One Out", maths: "Quick Maths", arrow: "Arrow Focus", nback: "Brain Back" };
+const LEVELED = { clash: "c-lv", arrow: "a-lv", nback: "n-lv" }; // games with levels: in a room the host picks the level
+const START = { clash: "c-start", memory: "m-start", odd: "o-start", maths: "q-start", arrow: "a-start", nback: "n-start" };
 Object.values(START).forEach(id => $(id)?.addEventListener("click", () => document.querySelectorAll('[id^="iq-"]').forEach(e => e.remove())));
-const UNIT = { clash: "correct", memory: "level", odd: "found", maths: "correct" };
+const UNIT = { clash: "correct", memory: "level", odd: "found", maths: "correct", arrow: "correct", nback: "points" };
 const pid = localStorage.fqId || (localStorage.fqId = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function mulberry32(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 let prefill = "", code = null, R = null, players = {}, unsubs = [], played = 0, sent = 0, err = "", countdown = 0;
-const current = () => ["clash", "memory", "odd", "maths"].find(k => !$(k).classList.contains("hide"));
+const current = () => ["clash", "memory", "odd", "maths", "arrow", "nback"].find(k => !$(k).classList.contains("hide"));
 
 function draw(){
   const box = $("room"), g = current();
   if (!g) return;
   const recK = FQ.recKey(g); if (watched !== recK) { watched = recK; watchRecord(recK, $("rec-" + g), RFMT[g], FQ.recTitle(g)); }
   // In a room only the host picks the number of colours; everyone plays the host's choice.
-  document.querySelectorAll("#c-lv button").forEach(b => { if (code && R && R.host !== pid) b.disabled = true; else if (!$("c-start").classList.contains("hide")) b.disabled = false; });
-  if (code && R && R.game === "clash" && R.lv && R.lv !== FQ.lv() && R.host !== pid) FQ.setLevel(R.lv);
-  if (code && R && R.game === "clash" && R.host === pid && FQ.lv() !== (R.lv || 4) && R.round === played) updateDoc(doc(db, "fqrooms", code), { lv: FQ.lv() }).catch(() => {});
+  if (LEVELED[g]) {
+    document.querySelectorAll("#" + LEVELED[g] + " button").forEach(b => { if (code && R && R.host !== pid) b.disabled = true; else if (!$(START[g]).classList.contains("hide")) b.disabled = false; });
+    const def = g === "clash" ? 4 : 1;
+    if (code && R && R.game === g && R.lv && R.lv !== FQ.lv(g) && R.host !== pid) FQ.setLevel(R.lv, g);
+    if (code && R && R.game === g && R.host === pid && FQ.lv(g) !== (R.lv || def) && R.round === played) updateDoc(doc(db, "fqrooms", code), { lv: FQ.lv(g) }).catch(() => {});
+  }
   const startBtn = $(START[g]);
   if (!code) {
     box.innerHTML = `<h3>Play with friends</h3>
@@ -75,7 +79,7 @@ async function host(){
   const name = needName(); if (!name) return; const g = current();
   try {
     let c; for (let k = 0; k < 6; k++) { c = String(Math.floor(100000 + Math.random() * 900000)); if (!(await getDoc(doc(db, "fqrooms", c))).exists()) break; }
-    await setDoc(doc(db, "fqrooms", c), { host: pid, game: g, status: "lobby", seed: 0, round: 0, created: serverTimestamp(), ...(g === "clash" ? { lv: FQ.lv() } : {}) });
+    await setDoc(doc(db, "fqrooms", c), { host: pid, game: g, status: "lobby", seed: 0, round: 0, created: serverTimestamp(), ...(LEVELED[g] ? { lv: FQ.lv(g) } : {}) });
     await enter(c, name);
   } catch (e) { err = "Could not create a room. Check your internet and try again."; draw(); }
 }
@@ -110,7 +114,7 @@ async function startRound(){
   for (countdown = 3; countdown > 0; countdown--) { draw(); await new Promise(r => setTimeout(r, 1000)); if (!code || R.round !== round) { countdown = 0; return; } }
   draw();
   stopAll(); RNG = mulberry32(seed);
-  if (game === "clash" && R.lv) FQ.setLevel(R.lv);
+  if (LEVELED[game] && R.lv) FQ.setLevel(R.lv, game);
   $(START[game]).onclick();
   $(START[game]).classList.add("hide");
 }
@@ -127,7 +131,7 @@ async function checkRecord(game, score){
   let name = localStorage.fqName || localStorage.nrName || "";
   if (!name) { name = (prompt("Your name for the all-time leaderboard:") || "").trim().slice(0, 20); if (name) localStorage.fqName = name; }
   const r = await tryRecord(FQ.recKey(game), name || "Guest", score);
-  const res = { clash: "c-res", memory: "m-res", odd: "o-res", maths: "q-res" }[game];
+  const res = { clash: "c-res", memory: "m-res", odd: "o-res", maths: "q-res", arrow: "a-res", nback: "n-res" }[game];
   if (r) $(res).textContent += r === "record" ? " · 🏆 New all-time record!" : " · your best ever!";
   const card = iqCard(FQ.recKey(game), score), id = "iq-" + game;
   $(id)?.remove();

@@ -12,7 +12,9 @@
 | **Colour Clash** | Tap the colour the word is written in, not the word itself. | Highest score |
 | **Memory Grid** | Watch the tiles light up, then tap the same ones. One more each level. | Highest level |
 | **Odd One Out** | One tile is a slightly different colour: tap it. 30 seconds. | Highest score |
-| **Quick Maths** | Is the sum right? Tap Right or Wrong. 30 seconds. | Highest score |
+| **Quick Maths** | Pick the right answer from 4. A wrong tap takes 1 point away. 30 seconds. | Highest score |
+| **Arrow Focus** | Tap the way the middle arrow points while the side arrows try to trick you. Easy (left/right), Medium (side arrows point the other way), Hard (4 directions; a red middle arrow means tap the opposite way). 30 seconds. | Highest score, separately for each level |
+| **Brain Back** | A picture appears every 2 seconds. Tap Match when it is the same as the one 1, 2 or 3 pictures back (the level). 8 matches per game: +2 each, −2 for a wrong tap, −1 for a miss. | Highest points (best 16), separately for each level |
 
 ## Features
 

@@ -65,6 +65,16 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .sum{font-size:44px;font-weight:800;text-align:center;padding:34px 0;font-variant-numeric:tabular-nums}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tf button{background:#1565C0}
+.arrows{font-size:54px;font-weight:800;text-align:center;padding:26px 0;letter-spacing:6px;line-height:1;white-space:nowrap}
+.arrows .mid{display:inline-block;padding:0 4px;border-bottom:4px solid #bbb}
+.arrows.opp .mid{color:#D32F2F;border-color:#D32F2F}
+.adir{display:grid;grid-template-columns:1fr 1fr;gap:10px}.adir.n4{grid-template-columns:repeat(4,1fr)}
+.adir button{font:inherit;font-weight:800;font-size:30px;padding:14px;border-radius:12px;border:none;cursor:pointer;color:#fff;background:#0F6E56}
+.adir button:disabled,.nbtn:disabled{opacity:.45;cursor:default}
+.nbox{width:150px;height:150px;margin:18px auto;border-radius:22px;display:grid;place-items:center;font-size:84px;background:#f3f1fb;transition:transform .12s}
+.nbox.pop{transform:scale(1.06)}
+.ndots{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}.ndots i{width:10px;height:10px;border-radius:50%;background:#ddd}.ndots i.on{background:#5b3fa0}
+.nbtn{display:block;width:100%;font:inherit;font-weight:800;font-size:20px;padding:18px;border-radius:12px;border:none;cursor:pointer;color:#fff;background:#5b3fa0}
 .tf button{font:inherit;font-weight:800;font-size:20px;padding:18px;border-radius:12px;border:none;cursor:pointer;color:#fff}
 .room{margin-top:14px}.room h3{margin:0 0 8px;font-size:16px}
 .room .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -108,6 +118,16 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
       <span class="gi" style="background:#E6F1FB"><svg viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h6M8 4v6M14 7h5M14 15l5 5M19 15l-5 5M5 17h6"/></svg></span>
       <span><span class="gt">Quick Maths</span><span class="gd" style="display:block">Is the sum right or wrong? Answer fast.</span></span>
       <span class="gb" id="b-maths"></span>
+    </button>
+    <button class="game" data-go="arrow">
+      <span class="gi" style="background:#E1F5EE"><svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h7M6 9l-3 3 3 3M14 12h7M18 9l3 3-3 3"/><path d="M12 6v12" stroke-dasharray="2 2"/></svg></span>
+      <span><span class="gt">Arrow Focus</span><span class="gd" style="display:block">Which way does the middle arrow point? Ignore the others.</span></span>
+      <span class="gb" id="b-arrow"></span>
+    </button>
+    <button class="game" data-go="nback">
+      <span class="gi" style="background:#F1ECFB"><svg viewBox="0 0 24 24" fill="none" stroke="#5b3fa0" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="6" height="10" rx="1.5"/><rect x="9" y="7" width="6" height="10" rx="1.5"/><rect x="16" y="7" width="6" height="10" rx="1.5" fill="#5b3fa0"/><path d="M5 4c3-2 11-2 14 0"/></svg></span>
+      <span><span class="gt">Brain Back</span><span class="gd" style="display:block">Tap Match when a picture is the same as one shown a few steps back.</span></span>
+      <span class="gb" id="b-nback"></span>
     </button>
   </div>
 </section>
@@ -160,6 +180,33 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
     <button class="btn" id="q-start">Start</button>
   </div>
 </section>
+<section id="arrow" class="hide">
+  <div class="card">
+    <p class="how">Tap the way the <b>middle</b> arrow points. The others are there to trick you. A wrong tap takes 1 point away. 30 seconds.</p>
+    <div class="lv" id="a-lv">Level: <button data-n="1">Easy</button><button data-n="2">Medium</button><button data-n="3">Hard</button></div>
+    <p class="how" id="a-tip" style="margin:-4px 0 8px;font-size:13px"></p>
+    <div class="stats"><span>Score <b class="big" id="a-score">0</b></span><span class="big" id="a-time">30</span></div>
+    <p class="rec" id="rec-arrow"></p>
+    <div class="arrows" id="a-row" aria-live="polite">Ready?</div>
+    <div class="adir" id="a-opts"></div>
+    <div class="result" id="a-res"></div>
+    <button class="btn" id="a-start">Start</button>
+  </div>
+</section>
+
+<section id="nback" class="hide">
+  <div class="card">
+    <p class="how" id="n-how"></p>
+    <div class="lv" id="n-lv">Level: <button data-n="1">1 back</button><button data-n="2">2 back</button><button data-n="3">3 back</button></div>
+    <div class="stats"><span>Points <b class="big" id="n-score">0</b></span><span class="big" id="n-left">30</span></div>
+    <p class="rec" id="rec-nback"></p>
+    <div class="nbox" id="n-box" aria-live="polite">?</div>
+    <div class="ndots" id="n-dots"></div>
+    <button class="nbtn" id="n-match" disabled>Match!</button>
+    <div class="result" id="n-res"></div>
+    <button class="btn" id="n-start">Start</button>
+  </div>
+</section>
 <section id="room" class="card room hide" aria-live="polite"></section>
 </div>
 </div>
@@ -171,7 +218,7 @@ let RNG = Math.random;
 const rnd = n => Math.floor(RNG() * n);
 const FQ = window.FQ = { room: null, onEnd(){} };
 const pick = a => a[rnd(a.length)];
-const SECTIONS = ["menu", "clash", "memory", "odd", "maths"];
+const SECTIONS = ["menu", "clash", "memory", "odd", "maths", "arrow", "nback"];
 let stopAll = () => {};
 function go(id){
   stopAll(); stopAll = () => {};
@@ -187,7 +234,8 @@ function go(id){
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
 $("back").onclick = () => go("menu");
 const best = (k, v, lower) => { const o = localStorage["fq-" + k]; if (v !== undefined && (o === undefined || (lower ? v < +o : v > +o))) { localStorage["fq-" + k] = v; return true; } return false; };
-function showBests(){ ["clash","memory","odd","maths"].forEach(k => { const v = localStorage["fq-" + k]; $("b-" + k).textContent = v ? "Best " + (k === "memory" ? "level " : "") + v : ""; }); }
+function showBests(){ ["clash","memory","odd","maths"].forEach(k => { const v = localStorage["fq-" + k]; $("b-" + k).textContent = v ? "Best " + (k === "memory" ? "level " : "") + v : ""; });
+  ["arrow","nback"].forEach(k => { const v = Math.max(0, ...[1, 2, 3].map(n => +localStorage["fq-" + k + "-" + n] || 0)); $("b-" + k).textContent = v ? "Best " + v : ""; }); }
 function flash(el, ok){ el.classList.remove("flash-ok", "flash-bad"); void el.offsetWidth; el.classList.add(ok ? "flash-ok" : "flash-bad"); }
 function timer(sec, showEl, onEnd){
   let left = sec; showEl.textContent = left;
@@ -199,10 +247,13 @@ function timer(sec, showEl, onEnd){
 const ALLCOLS = [["Red","#D32F2F"],["Blue","#1565C0"],["Green","#2E7D32"],["Orange","#E65100"],["Purple","#6A1B9A"],["Pink","#D81B60"],["Brown","#5D4037"],["Black","#212121"]];
 let COLS, cLv, cScore, cAns, cOn = false;
 // Record key for each level: 4 colours keeps the original "clash" key, so old records stay.
-FQ.recKey = g => g === "clash" && cLv !== 4 ? "clash-" + cLv : g;
-FQ.lv = () => cLv;
-FQ.recTitle = g => g === "clash" ? cLv + " colours" : "";
-FQ.setLevel = n => {
+const LVNAME = { arrow: ["", "Easy", "Medium", "Hard"], nback: ["", "1 back", "2 back", "3 back"] };
+FQ.recKey = g => g === "clash" ? (cLv !== 4 ? "clash-" + cLv : g) : g === "arrow" ? "arrow-" + aLv : g === "nback" ? "nback-" + nLv : g;
+FQ.lv = (g = "clash") => g === "arrow" ? aLv : g === "nback" ? nLv : cLv;
+FQ.recTitle = g => g === "clash" ? cLv + " colours" : LVNAME[g] ? LVNAME[g][FQ.lv(g)] : "";
+FQ.setLevel = (n, g = "clash") => {
+  if (g === "arrow") return aSetLevel(n);
+  if (g === "nback") return nSetLevel(n);
   if (![3, 4, 6, 8].includes(n) || cOn) return;
   cLv = n; localStorage.fqClashLv = n; COLS = ALLCOLS.slice(0, n);
   $("c-opts").className = "opts n" + n;
@@ -273,6 +324,82 @@ const qBtns = on => [...$("q-opts").children].forEach(bt => { bt.disabled = !on;
 $("q-start").onclick = () => { if (!FQ.room) RNG = Math.random;
   qScore = 0; qOn = true; $("q-score").textContent = 0; $("q-res").textContent = ""; $("q-start").classList.add("hide"); qBtns(true); qNext();
   stopAll = timer(30, $("q-time"), () => { qOn = false; qBtns(false); const nb = best("maths", qScore); $("q-sum").textContent = "Time!"; $("q-res").textContent = qScore + " correct" + (nb ? " · new best!" : ""); $("q-start").textContent = "Play again"; $("q-start").classList.remove("hide"); FQ.onEnd("maths", qScore); });
+};
+
+/* ---- Arrow Focus ----
+   Easy: all arrows point the same way most of the time. Medium: the side arrows often point the other way.
+   Hard: up/down/left/right, and when the middle arrow is red, tap the OPPOSITE way. */
+const ADIR = { l: "←", r: "→", u: "↑", d: "↓" }, AOPP = { l: "r", r: "l", u: "d", d: "u" };
+let aLv = 1, aScore, aAns, aOn = false;
+function aSetLevel(n){
+  if (![1, 2, 3].includes(n) || aOn) return;
+  aLv = n; localStorage.fqArrowLv = n;
+  const dirs = n === 3 ? ["l", "u", "d", "r"] : ["l", "r"];
+  $("a-opts").className = "adir" + (n === 3 ? " n4" : "");
+  $("a-opts").innerHTML = dirs.map(d => `<button data-d="${d}" aria-label="${{ l: "Left", r: "Right", u: "Up", d: "Down" }[d]}" disabled>${ADIR[d]}</button>`).join("");
+  $("a-tip").innerHTML = n === 1 ? "Easy: left or right." : n === 2 ? "Medium: the side arrows often point the other way." : "Hard: 4 directions. If the middle arrow is <b style=\"color:#D32F2F\">red</b>, tap the <b>opposite</b> way!";
+  document.querySelectorAll("#a-lv button").forEach(b => b.classList.toggle("on", +b.dataset.n === n));
+  window.roomDraw && window.roomDraw();
+}
+$("a-lv").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) aSetLevel(+b.dataset.n); };
+aSetLevel(+localStorage.fqArrowLv || 1);
+function aNext(){
+  const dirs = aLv === 3 ? ["l", "r", "u", "d"] : ["l", "r"], mid = pick(dirs);
+  const same = aLv === 1 ? RNG() < 0.75 : RNG() < 0.3;
+  const side = same ? mid : aLv === 3 ? pick(dirs.filter(d => d !== mid)) : AOPP[mid];
+  const opp = aLv === 3 && RNG() < 0.3;
+  aAns = opp ? AOPP[mid] : mid;
+  const n = aLv === 1 ? 2 : 3, s = ADIR[side].repeat(n);
+  $("a-row").className = "arrows" + (opp ? " opp" : "");
+  $("a-row").innerHTML = `${s}<span class="mid">${ADIR[mid]}</span>${s}`;
+}
+const aBtns = on => [...$("a-opts").children].forEach(b => b.disabled = !on);
+$("a-opts").onclick = e => { const b = e.target.closest("button"); if (!b || !aOn) return; const ok = b.dataset.d === aAns; if (ok) aScore++; else aScore = Math.max(0, aScore - 1); $("a-score").textContent = aScore; flash($("a-row"), ok); aNext(); };
+addEventListener("keydown", e => { if (!aOn || $("arrow").classList.contains("hide")) return; const d = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d" }[e.key]; const b = d && $("a-opts").querySelector(`[data-d="${d}"]`); if (b) { e.preventDefault(); b.click(); } });
+$("a-start").onclick = () => { if (!FQ.room) RNG = Math.random;
+  aScore = 0; aOn = true; $("a-score").textContent = 0; $("a-res").textContent = ""; $("a-start").classList.add("hide"); document.querySelectorAll("#a-lv button").forEach(b => b.disabled = true); aBtns(true); aNext();
+  stopAll = timer(30, $("a-time"), () => { aOn = false; aBtns(false); const nb = best(FQ.recKey("arrow"), aScore); $("a-row").className = "arrows"; $("a-row").textContent = "Time!"; $("a-res").textContent = aScore + " correct" + (nb ? " · new best!" : ""); $("a-start").textContent = "Play again"; $("a-start").classList.remove("hide"); document.querySelectorAll("#a-lv button").forEach(b => b.disabled = false); window.roomDraw && window.roomDraw(); FQ.onEnd("arrow", aScore); });
+};
+
+/* ---- Brain Back (n-back) ----
+   30 pictures, one every 2 seconds. Tap Match when the picture is the same as the one N steps back.
+   Exactly 8 matches per game: +2 for each caught, -2 for a wrong tap, -1 for a missed match (best 16). */
+const NPICS = ["🍎", "🚗", "⭐", "🐟", "🌙", "⚽", "🎈", "🔔"], NCOUNT = 30;
+let nLv = 1, nSeq, nIdx, nScore, nTapped, nOn = false, nIv;
+function nSetLevel(n){
+  if (![1, 2, 3].includes(n) || nOn) return;
+  nLv = n; localStorage.fqNbackLv = n;
+  $("n-how").innerHTML = `A picture appears every 2 seconds. Tap <b>Match!</b> when it is the same as the picture <b>${n === 1 ? "just before it" : n + " pictures before it"}</b>. 8 matches in each game: +2 for each one you catch, −2 for a wrong tap, −1 for a missed match. Best score 16.`;
+  $("n-dots").innerHTML = Array.from({ length: n + 1 }, (_, i) => `<i class="${i === n ? "on" : ""}"></i>`).join("");
+  document.querySelectorAll("#n-lv button").forEach(b => b.classList.toggle("on", +b.dataset.n === n));
+  window.roomDraw && window.roomDraw();
+}
+$("n-lv").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) nSetLevel(+b.dataset.n); };
+nSetLevel(+localStorage.fqNbackLv || 1);
+const NMATCH = 8; // exactly 8 matches in every game, so the best score is always 16 at every level
+function nMake(){
+  const spots = new Set(); while (spots.size < NMATCH) spots.add(nLv + rnd(NCOUNT - nLv));
+  const a = []; for (let i = 0; i < NCOUNT; i++) { if (spots.has(i)) a.push(a[i - nLv]); else { let p = pick(NPICS); while (i >= nLv && p === a[i - nLv]) p = pick(NPICS); a.push(p); } } return a;
+}
+const nIsMatch = i => i >= nLv && nSeq[i] === nSeq[i - nLv];
+function nStep(){
+  if (nIdx >= 0 && nIsMatch(nIdx) && !nTapped) { nScore = Math.max(0, nScore - 1); flash($("n-box"), false); }
+  nIdx++; $("n-score").textContent = nScore; $("n-left").textContent = NCOUNT - nIdx;
+  if (nIdx >= NCOUNT) return nEnd();
+  nTapped = false; $("n-box").textContent = nSeq[nIdx]; $("n-box").classList.add("pop"); setTimeout(() => $("n-box").classList.remove("pop"), 150);
+  $("n-match").disabled = nIdx < nLv;
+}
+$("n-match").onclick = () => { if (!nOn || nTapped || nIdx < nLv) return; nTapped = true; const ok = nIsMatch(nIdx); nScore = ok ? nScore + 2 : Math.max(0, nScore - 2); $("n-score").textContent = nScore; flash($("n-box"), ok); $("n-match").disabled = true; };
+addEventListener("keydown", e => { if (nOn && !$("nback").classList.contains("hide") && (e.key === " " || e.key === "Enter")) { e.preventDefault(); $("n-match").click(); } });
+function nEnd(){
+  clearInterval(nIv); nOn = false; $("n-match").disabled = true; $("n-box").textContent = "🏁";
+  const nb = best(FQ.recKey("nback"), nScore); $("n-res").textContent = nScore + " points" + (nb ? " · new best!" : "");
+  $("n-start").textContent = "Play again"; $("n-start").classList.remove("hide"); document.querySelectorAll("#n-lv button").forEach(b => b.disabled = false); window.roomDraw && window.roomDraw(); FQ.onEnd("nback", nScore);
+}
+$("n-start").onclick = () => { if (!FQ.room) RNG = Math.random;
+  nSeq = nMake(); nIdx = -1; nScore = 0; nOn = true; $("n-res").textContent = ""; $("n-start").classList.add("hide"); document.querySelectorAll("#n-lv button").forEach(b => b.disabled = true);
+  nStep(); nIv = setInterval(nStep, 2000);
+  stopAll = () => { clearInterval(nIv); nOn = false; $("n-match").disabled = true; $("n-start").classList.remove("hide"); document.querySelectorAll("#n-lv button").forEach(b => b.disabled = false); };
 };
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});

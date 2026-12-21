@@ -32,9 +32,9 @@ service cloud.firestore {
     // Focus IQ game rooms (focusiqgames.web.app): same idea as Number Rush, with a score per player.
     function validFqRoom(d) {
       return d.keys().hasOnly(["host", "game", "status", "seed", "round", "created", "lv"])
-        && (!("lv" in d) || d.lv in [3, 4, 6, 8])
+        && (!("lv" in d) || d.lv in [1, 2, 3, 4, 6, 8])
         && d.host is string && d.host.size() <= 32
-        && d.game in ["clash", "memory", "odd", "maths"] && d.status in ["lobby", "playing"]
+        && d.game in ["clash", "memory", "odd", "maths", "arrow", "nback"] && d.status in ["lobby", "playing"]
         && d.seed is int && d.round is int && d.round >= 0 && d.round < 10000;
     }
     function validFqPlayer(d) {
@@ -64,7 +64,7 @@ service cloud.firestore {
     // Each player's own best for each game (and each Number Rush grid size), for the all-time top 10.
     match /fqbest/{key}/p/{pid} {
       allow read: if true;
-      allow create: if key.matches("(clash|clash-[368]|memory|odd|maths|nr-[NL]-([3-9]|10))") && pid.matches("[a-z0-9]{8,24}")
+      allow create: if key.matches("(clash|clash-[368]|memory|odd|maths|arrow-[123]|nback-[123]|nr-[NL]-([3-9]|10))") && pid.matches("[a-z0-9]{8,24}")
         && validRecord(request.resource.data);
       allow update: if validRecord(request.resource.data)
         && ((key.matches("nr-.*") && request.resource.data.value < resource.data.value)
