@@ -23,7 +23,11 @@ const current = () => ["clash", "memory", "odd", "maths"].find(k => !$(k).classL
 function draw(){
   const box = $("room"), g = current();
   if (!g) return;
-  if (watched !== g) { watched = g; watchRecord(g, $("rec-" + g), RFMT[g]); }
+  const recK = FQ.recKey(g); if (watched !== recK) { watched = recK; watchRecord(recK, $("rec-" + g), RFMT[g], FQ.recTitle(g)); }
+  // In a room only the host picks the number of colours; everyone plays the host's choice.
+  document.querySelectorAll("#c-lv button").forEach(b => { if (code && R && R.host !== pid) b.disabled = true; else if (!$("c-start").classList.contains("hide")) b.disabled = false; });
+  if (code && R && R.game === "clash" && R.lv && R.lv !== FQ.lv() && R.host !== pid) FQ.setLevel(R.lv);
+  if (code && R && R.game === "clash" && R.host === pid && FQ.lv() !== (R.lv || 4) && R.round === played) updateDoc(doc(db, "fqrooms", code), { lv: FQ.lv() }).catch(() => {});
   const startBtn = $(START[g]);
   if (!code) {
     box.innerHTML = `<h3>Play with friends</h3>
@@ -69,7 +73,7 @@ async function host(){
   const name = needName(); if (!name) return; const g = current();
   try {
     let c; for (let k = 0; k < 6; k++) { c = String(Math.floor(100000 + Math.random() * 900000)); if (!(await getDoc(doc(db, "fqrooms", c))).exists()) break; }
-    await setDoc(doc(db, "fqrooms", c), { host: pid, game: g, status: "lobby", seed: 0, round: 0, created: serverTimestamp() });
+    await setDoc(doc(db, "fqrooms", c), { host: pid, game: g, status: "lobby", seed: 0, round: 0, created: serverTimestamp(), ...(g === "clash" ? { lv: FQ.lv() } : {}) });
     await enter(c, name);
   } catch (e) { err = "Could not create a room. Check your internet and try again."; draw(); }
 }
@@ -104,6 +108,7 @@ async function startRound(){
   for (countdown = 3; countdown > 0; countdown--) { draw(); await new Promise(r => setTimeout(r, 1000)); if (!code || R.round !== round) { countdown = 0; return; } }
   draw();
   stopAll(); RNG = mulberry32(seed);
+  if (game === "clash" && R.lv) FQ.setLevel(R.lv);
   $(START[game]).onclick();
   $(START[game]).classList.add("hide");
 }
@@ -119,7 +124,7 @@ async function checkRecord(game, score){
   if (!(score > 0)) return;
   let name = localStorage.fqName || localStorage.nrName || "";
   if (!name) { name = (prompt("Your name for the all-time leaderboard:") || "").trim().slice(0, 20); if (name) localStorage.fqName = name; }
-  const r = await tryRecord(game, name || "Guest", score);
+  const r = await tryRecord(FQ.recKey(game), name || "Guest", score);
   const res = { clash: "c-res", memory: "m-res", odd: "o-res", maths: "q-res" }[game];
   if (r) $(res).textContent += r === "record" ? " · 🏆 New all-time record!" : " · your best ever!";
 }

@@ -46,6 +46,13 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 /* colour clash */
 .word{font-size:56px;font-weight:800;text-align:center;padding:30px 0;letter-spacing:1px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.n3,.opts.n6{grid-template-columns:repeat(3,1fr)}
+.opts.n8{grid-template-columns:repeat(4,1fr)}
+.opts.n8 button{font-size:14px;padding:16px 4px}
+.lv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
+.lv button{font:inherit;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid #ccc;background:#fff;cursor:pointer;color:inherit}
+.lv button.on{background:#222;color:#fff;border-color:#222}
+.lv button:disabled{opacity:.5;cursor:default}
 .opts button{font:inherit;font-weight:800;font-size:18px;padding:18px;border-radius:12px;border:none;color:#fff;cursor:pointer}
 /* memory */
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -57,6 +64,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 /* maths */
 .sum{font-size:44px;font-weight:800;text-align:center;padding:34px 0;font-variant-numeric:tabular-nums}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf button{background:#1565C0}
 .tf button{font:inherit;font-weight:800;font-size:20px;padding:18px;border-radius:12px;border:none;cursor:pointer;color:#fff}
 .room{margin-top:14px}.room h3{margin:0 0 8px;font-size:16px}
 .room .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -108,7 +116,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <section id="welcome" class="welcome card"><h2 style="margin:0 0 8px;font-size:20px">Pick a game</h2><p class="how">Choose any game on the left. Each one takes under a minute, and your best score is saved on this device.</p></section>
 <section id="clash" class="hide">
   <div class="card">
-    <p class="how">Tap the colour the word is <b>painted in</b>. 30 seconds.</p>
+    <p class="how">Tap the colour the word is <b>painted in</b>. 30 seconds. More colours = harder.</p>
+    <div class="lv" id="c-lv">Colours: <button data-n="3">3</button><button data-n="4">4</button><button data-n="6">6</button><button data-n="8">8</button></div>
     <div class="stats"><span>Score <b class="big" id="c-score">0</b></span><span class="big" id="c-time">30</span></div>
     <p class="rec" id="rec-clash"></p>
     <div class="word" id="c-word" aria-live="polite">Ready?</div>
@@ -142,11 +151,11 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 
 <section id="maths" class="hide">
   <div class="card">
-    <p class="how">Is the answer right? Tap Right or Wrong. 30 seconds.</p>
+    <p class="how">Tap the right answer. A wrong tap takes 1 point away. 30 seconds.</p>
     <div class="stats"><span>Score <b class="big" id="q-score">0</b></span><span class="big" id="q-time">30</span></div>
     <p class="rec" id="rec-maths"></p>
     <div class="sum" id="q-sum" aria-live="polite">Ready?</div>
-    <div class="tf"><button id="q-yes" style="background:#0F6E56" disabled>Right</button><button id="q-no" style="background:#A32D2D" disabled>Wrong</button></div>
+    <div class="tf" id="q-opts"><button disabled>?</button><button disabled>?</button><button disabled>?</button><button disabled>?</button></div>
     <div class="result" id="q-res"></div>
     <button class="btn" id="q-start">Start</button>
   </div>
@@ -187,14 +196,27 @@ function timer(sec, showEl, onEnd){
 }
 
 /* ---- Colour Clash ---- */
-const COLS = [["Red","#D32F2F"],["Blue","#1565C0"],["Green","#2E7D32"],["Orange","#E65100"]];
-let cScore, cAns, cOn = false;
-$("c-opts").innerHTML = COLS.map(([n, c]) => `<button data-c="${n}" style="background:${c}">${n}</button>`).join("");
+const ALLCOLS = [["Red","#D32F2F"],["Blue","#1565C0"],["Green","#2E7D32"],["Orange","#E65100"],["Purple","#6A1B9A"],["Pink","#D81B60"],["Brown","#5D4037"],["Black","#212121"]];
+let COLS, cLv, cScore, cAns, cOn = false;
+// Record key for each level: 4 colours keeps the original "clash" key, so old records stay.
+FQ.recKey = g => g === "clash" && cLv !== 4 ? "clash-" + cLv : g;
+FQ.lv = () => cLv;
+FQ.recTitle = g => g === "clash" ? cLv + " colours" : "";
+FQ.setLevel = n => {
+  if (![3, 4, 6, 8].includes(n) || cOn) return;
+  cLv = n; localStorage.fqClashLv = n; COLS = ALLCOLS.slice(0, n);
+  $("c-opts").className = "opts n" + n;
+  $("c-opts").innerHTML = COLS.map(([nm, c]) => `<button data-c="${nm}" style="background:${c}">${nm}</button>`).join("");
+  document.querySelectorAll("#c-lv button").forEach(b => b.classList.toggle("on", +b.dataset.n === n));
+  window.roomDraw && window.roomDraw();
+};
+$("c-lv").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) FQ.setLevel(+b.dataset.n); };
+FQ.setLevel(+localStorage.fqClashLv || 4);
 function cNext(){ const w = pick(COLS); let ink = pick(COLS); while (ink === w) ink = pick(COLS); cAns = ink[0]; $("c-word").textContent = w[0].toUpperCase(); $("c-word").style.color = ink[1]; }
 $("c-opts").onclick = e => { const b = e.target.closest("button"); if (!b || !cOn) return; const ok = b.dataset.c === cAns; if (ok) cScore++; else cScore = Math.max(0, cScore - 1); $("c-score").textContent = cScore; flash($("c-word").parentNode, ok); cNext(); };
 $("c-start").onclick = () => { if (!FQ.room) RNG = Math.random;
-  cScore = 0; cOn = true; $("c-score").textContent = 0; $("c-res").textContent = ""; $("c-start").classList.add("hide"); cNext();
-  stopAll = timer(30, $("c-time"), () => { cOn = false; const nb = best("clash", cScore); $("c-word").textContent = "Time!"; $("c-word").style.color = "var(--ink)"; $("c-res").textContent = cScore + " correct" + (nb ? " · new best!" : ""); $("c-start").textContent = "Play again"; $("c-start").classList.remove("hide"); FQ.onEnd("clash", cScore); });
+  cScore = 0; cOn = true; $("c-score").textContent = 0; $("c-res").textContent = ""; $("c-start").classList.add("hide"); document.querySelectorAll("#c-lv button").forEach(b => b.disabled = true); cNext();
+  stopAll = timer(30, $("c-time"), () => { cOn = false; const nb = best(FQ.recKey("clash"), cScore); $("c-word").textContent = "Time!"; $("c-word").style.color = "var(--ink)"; $("c-res").textContent = cScore + " correct" + (nb ? " · new best!" : ""); $("c-start").textContent = "Play again"; $("c-start").classList.remove("hide"); document.querySelectorAll("#c-lv button").forEach(b => b.disabled = false); window.roomDraw && window.roomDraw(); FQ.onEnd("clash", cScore); });
 };
 
 /* ---- Memory Grid ---- */
@@ -230,20 +252,27 @@ $("o-start").onclick = () => { if (!FQ.room) RNG = Math.random;
 };
 
 /* ---- Quick Maths ---- */
-let qScore, qTrue, qOn = false;
+let qScore, qAns, qOn = false;
 function qNext(){
   const op = pick(["+", "+", "−", "×"]); let a, b, r;
   if (op === "×") { a = 2 + rnd(8); b = 2 + rnd(8); r = a * b; }
   else if (op === "+") { a = 2 + rnd(40); b = 2 + rnd(40); r = a + b; }
   else { a = 10 + rnd(50); b = 1 + rnd(a - 1); r = a - b; }
-  qTrue = RNG() < 0.5; const shown = qTrue ? r : r + pick([-10, -2, -1, 1, 2, 10]);
-  $("q-sum").textContent = `${a} ${op} ${b} = ${shown}`;
+  // Three close wrong answers, so guessing does not pay.
+  const near = op === "×" ? [r + a, r - a, r + b, r - b, r + 1, r - 1, r + 10] : [r + 1, r - 1, r + 2, r - 2, r + 10, r - 10, r + 11, r - 9];
+  const opts = [r]; let k = 0;
+  while (opts.length < 4 && k++ < 60) { const v = pick(near); if (v >= 0 && !opts.includes(v)) opts.push(v); }
+  for (let v = r + 3; opts.length < 4; v++) if (!opts.includes(v)) opts.push(v);
+  for (let i = 3; i > 0; i--) { const j = rnd(i + 1); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  qAns = r;
+  $("q-sum").textContent = `${a} ${op} ${b} = ?`;
+  [...$("q-opts").children].forEach((bt, i) => { bt.textContent = opts[i]; bt.dataset.v = opts[i]; });
 }
-function qAnswer(said){ if (!qOn) return; const ok = said === qTrue; if (ok) qScore++; else qScore = Math.max(0, qScore - 1); $("q-score").textContent = qScore; flash($("q-sum"), ok); qNext(); }
-$("q-yes").onclick = () => qAnswer(true); $("q-no").onclick = () => qAnswer(false);
+$("q-opts").onclick = e => { const bt = e.target.closest("button"); if (!bt || !qOn) return; const ok = +bt.dataset.v === qAns; if (ok) qScore++; else qScore = Math.max(0, qScore - 1); $("q-score").textContent = qScore; flash($("q-sum"), ok); qNext(); };
+const qBtns = on => [...$("q-opts").children].forEach(bt => { bt.disabled = !on; if (!on) bt.textContent = "?"; });
 $("q-start").onclick = () => { if (!FQ.room) RNG = Math.random;
-  qScore = 0; qOn = true; $("q-score").textContent = 0; $("q-res").textContent = ""; $("q-start").classList.add("hide"); $("q-yes").disabled = $("q-no").disabled = false; qNext();
-  stopAll = timer(30, $("q-time"), () => { qOn = false; $("q-yes").disabled = $("q-no").disabled = true; const nb = best("maths", qScore); $("q-sum").textContent = "Time!"; $("q-res").textContent = qScore + " correct" + (nb ? " · new best!" : ""); $("q-start").textContent = "Play again"; $("q-start").classList.remove("hide"); FQ.onEnd("maths", qScore); });
+  qScore = 0; qOn = true; $("q-score").textContent = 0; $("q-res").textContent = ""; $("q-start").classList.add("hide"); qBtns(true); qNext();
+  stopAll = timer(30, $("q-time"), () => { qOn = false; qBtns(false); const nb = best("maths", qScore); $("q-sum").textContent = "Time!"; $("q-res").textContent = qScore + " correct" + (nb ? " · new best!" : ""); $("q-start").textContent = "Play again"; $("q-start").classList.remove("hide"); FQ.onEnd("maths", qScore); });
 };
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});

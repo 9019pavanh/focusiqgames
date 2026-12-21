@@ -1,4 +1,4 @@
-const CACHE = "focusiq-v2";
+const CACHE = "focusiq-v3";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
