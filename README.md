@@ -19,7 +19,7 @@
 - **Play with friends:** host a room and share its 6-digit code or link. Everyone gets the **same puzzle** in each round, and a room-only leaderboard shows who won.
 - **Rank stickers:** after each room round, every player sees a drawn sticker for their place: a person lifting a trophy for 1st, medals for 2nd and 3rd, encouragement in the middle, and a crying person under a rain cloud for last.
 - **All-time records:** every game shows the current record holder ("beat it!") and an all-time top 10.
-- **Focus IQ score:** after each game, and next to every name in the top 10, the score is shown on the IQ scale (average 100, most people 85–115) by comparing it with everyone who has played that game. It is a fun game score, not a real IQ test.
+- **Your IQ level:** when a game ends, a result card with an emoji shows your IQ level next to the normal human IQ (100 average, 85–115 normal, 130+ very high). It compares your score with everyone who has played that game. It is a fun game score, not a real IQ test.
 - **Installable (PWA):** add it to the home screen on Android or iPhone; it opens like an app.
 - **No sign-up:** players just type a name.
 

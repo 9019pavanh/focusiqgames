@@ -4,7 +4,8 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, s
 
 const app = initializeApp({apiKey:"AIzaSyDeAjouutvSWLmdohU-rmnY5IBg4mI8p3w",authDomain:"focusiq-games-db.firebaseapp.com",projectId:"focusiq-games-db",storageBucket:"focusiq-games-db.firebasestorage.app",messagingSenderId:"714868804990",appId:"1:714868804990:web:316062625cd5e43f80b72f"});
 const db = getFirestore(app);
-import { watchRecord, tryRecord, iqFor, iqBand } from "/records.js";
+import { watchRecord, tryRecord, iqCard, IQ_CSS } from "/records.js";
+document.head.insertAdjacentHTML("beforeend", `<style>${IQ_CSS}</style>`);
 import { sticker, ranks, medal } from "/stickers.js";
 const RFMT = { clash: v => v + " correct", memory: v => "level " + v, odd: v => v + " found", maths: v => v + " correct" };
 let watched = null;
@@ -12,6 +13,7 @@ const $ = id => document.getElementById(id);
 const FQ = window.FQ;
 const NAMES = { clash: "Colour Clash", memory: "Memory Grid", odd: "Odd One Out", maths: "Quick Maths" };
 const START = { clash: "c-start", memory: "m-start", odd: "o-start", maths: "q-start" };
+Object.values(START).forEach(id => $(id)?.addEventListener("click", () => document.querySelectorAll('[id^="iq-"]').forEach(e => e.remove())));
 const UNIT = { clash: "correct", memory: "level", odd: "found", maths: "correct" };
 const pid = localStorage.fqId || (localStorage.fqId = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -127,8 +129,9 @@ async function checkRecord(game, score){
   const r = await tryRecord(FQ.recKey(game), name || "Guest", score);
   const res = { clash: "c-res", memory: "m-res", odd: "o-res", maths: "q-res" }[game];
   if (r) $(res).textContent += r === "record" ? " · 🏆 New all-time record!" : " · your best ever!";
-  const q = iqFor(FQ.recKey(game), score);
-  if (q) $(res).textContent += ` · 🧠 Focus IQ ${q.iq} (${iqBand(q.iq)}, better than ${q.beat}% of ${q.n - 1} players)`;
+  const card = iqCard(FQ.recKey(game), score), id = "iq-" + game;
+  $(id)?.remove();
+  if (card) $(res).insertAdjacentHTML("afterend", `<div id="${id}">${card}</div>`);
 }
 const q = location.search.match(/[?&]room=(\d{6})/);
 if (q) { prefill = q[1]; go("clash"); }

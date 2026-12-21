@@ -28,7 +28,6 @@ export function iqFor(key, value){
   return { iq: Math.max(70, Math.min(145, iq)), beat: Math.round(worse / Math.max(1, n - 1) * 100), n };
 }
 export const iqBand = iq => iq >= 130 ? "very high" : iq >= 115 ? "above average" : iq >= 85 ? "normal" : "below average";
-export const IQ_NOTE = "Average human IQ is 100. 85–115 is normal (about 2 in 3 people), 115–130 above average, 130+ very high (about 2 in 100). Focus IQ compares your score with everyone who played this game on the same scale. It is a fun game score, not a real IQ test.";
 export const topValue = key => tops[key] ?? null;
 export const myId = () => localStorage.fqId || (localStorage.fqId = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8));
 
@@ -40,12 +39,11 @@ export function watchRecord(key, el, fmt, title){
   stops[el.id] = onSnapshot(query(collection(db, "fqbest", key, "p"), orderBy("value", lower(key) ? "asc" : "desc"), limit(500)), qs => {
     const every = []; qs.forEach(d => every.push({ id: d.id, ...d.data() }));
     all[key] = every.map(r => r.value); const rows = every.slice(0, 10);
-    const iqT = r => { const q = iqFor(key, r.value); return q ? ` <small class="iq" title="Focus IQ">IQ ${q.iq}</small>` : ""; };
     tops[key] = rows.length ? rows[0].value : null;
     if (!rows.length) { el.innerHTML = "🏆 No record yet" + (title ? " for " + esc(title) : "") + ". Set the first one!"; return; }
     const top = rows[0];
     el.innerHTML = `🏆 Record${title ? " (" + esc(title) + ")" : ""}: <b>${fmt(top.value)}</b> by ${esc(top.name)} · beat it!
-      <details><summary>All-time top ${rows.length}</summary><ol>${rows.map(r => `<li${r.id === me ? ' class="me"' : ""}><span>${esc(r.name)}</span><b>${fmt(r.value)}${iqT(r)}</b></li>`).join("")}</ol><p class="iqnote">🧠 ${IQ_NOTE}</p></details>`;
+      <details><summary>All-time top ${rows.length}</summary><ol>${rows.map(r => `<li${r.id === me ? ' class="me"' : ""}><span>${esc(r.name)}</span><b>${fmt(r.value)}</b></li>`).join("")}</ol></details>`;
   }, () => { el.innerHTML = ""; });
 }
 
@@ -67,3 +65,11 @@ export async function tryRecord(key, name, value){
   } catch (e) { return ""; }
 }
 
+
+// Result card shown under the score when a game ends: your IQ level next to the normal human IQ.
+export function iqCard(key, value){
+  const q = iqFor(key, value); if (!q) return "";
+  const [emo, msg] = q.iq >= 130 ? ["🤩🏆", "Genius level! Very high"] : q.iq >= 115 ? ["😎", "Sharp! Above average"] : q.iq >= 85 ? ["🙂", "Normal, like most people"] : ["💪", "Keep practising, you'll improve"];
+  return `<div class="iqcard"><div class="iqemo">${emo}</div><div><div class="iqme">Your IQ level: <b>${q.iq}</b></div><div class="iqmsg">${msg}</div><div class="iqref">Intelligent human IQ: <b>100</b> average · 85–115 normal · 130+ very high</div><div class="iqfoot">Compared with ${q.n - 1} other player${q.n - 1 === 1 ? "" : "s"} of this game. A fun game score, not a real IQ test.</div></div></div>`;
+}
+export const IQ_CSS = ".iqcard{display:flex;gap:12px;align-items:center;text-align:left;margin:10px auto 0;max-width:420px;background:linear-gradient(135deg,#f4f0fc,#fff6d6);border:1px solid #e3d8f5;border-radius:14px;padding:12px 14px}.iqemo{font-size:40px;line-height:1}.iqme{font-size:18px}.iqme b{font-size:24px;color:#5b3fa0}.iqmsg{font-weight:700;color:#6b4e00;margin:2px 0}.iqref{font-size:13px;color:#333}.iqfoot{font-size:11px;color:#777;margin-top:3px}";
