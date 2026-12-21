@@ -69,7 +69,7 @@ export async function tryRecord(key, name, value){
 // Result card shown under the score when a game ends: your IQ level next to the normal human IQ.
 export function iqCard(key, value){
   const q = iqFor(key, value); if (!q) return "";
-  const [emo, msg] = q.iq >= 130 ? ["🤩🏆", "Genius level! Very high"] : q.iq >= 115 ? ["😎", "Sharp! Above average"] : q.iq >= 85 ? ["🙂", "Normal, like most people"] : ["💪", "Keep practising, you'll improve"];
-  return `<div class="iqcard"><div class="iqemo">${emo}</div><div><div class="iqme">Your IQ level: <b>${q.iq}</b></div><div class="iqmsg">${msg}</div><div class="iqref">Intelligent human IQ: <b>100</b> average · 85–115 normal · 130+ very high</div><div class="iqfoot">Compared with ${q.n - 1} other player${q.n - 1 === 1 ? "" : "s"} of this game. A fun game score, not a real IQ test.</div></div></div>`;
+  const [emo, msg] = q.iq >= 130 ? ["🤩🏆", "Genius level! Very high"] : q.iq >= 115 ? ["😎", "Sharp! Above average"] : q.iq >= 85 ? ["🙂", "Good job!"] : ["💪", "Keep practising, you'll improve"];
+  return `<div class="iqcard"><div class="iqemo">${emo}</div><div><div class="iqme">Your IQ level: <b>${q.iq}</b></div><div class="iqmsg">${msg}</div><div class="iqfoot">Compared with ${q.n - 1} other player${q.n - 1 === 1 ? "" : "s"} of this game. A fun game score, not a real IQ test.</div></div></div>`;
 }
 export const IQ_CSS = ".iqcard{display:flex;gap:12px;align-items:center;text-align:left;margin:10px auto 0;max-width:420px;background:linear-gradient(135deg,#f4f0fc,#fff6d6);border:1px solid #e3d8f5;border-radius:14px;padding:12px 14px}.iqemo{font-size:40px;line-height:1}.iqme{font-size:18px}.iqme b{font-size:24px;color:#5b3fa0}.iqmsg{font-weight:700;color:#6b4e00;margin:2px 0}.iqref{font-size:13px;color:#333}.iqfoot{font-size:11px;color:#777;margin-top:3px}";
