@@ -4,7 +4,7 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, s
 
 const app = initializeApp({apiKey:"AIzaSyDeAjouutvSWLmdohU-rmnY5IBg4mI8p3w",authDomain:"focusiq-games-db.firebaseapp.com",projectId:"focusiq-games-db",storageBucket:"focusiq-games-db.firebasestorage.app",messagingSenderId:"714868804990",appId:"1:714868804990:web:316062625cd5e43f80b72f"});
 const db = getFirestore(app);
-import { watchRecord, tryRecord } from "/records.js";
+import { watchRecord, tryRecord, iqFor, iqBand } from "/records.js";
 import { sticker, ranks, medal } from "/stickers.js";
 const RFMT = { clash: v => v + " correct", memory: v => "level " + v, odd: v => v + " found", maths: v => v + " correct" };
 let watched = null;
@@ -127,6 +127,8 @@ async function checkRecord(game, score){
   const r = await tryRecord(FQ.recKey(game), name || "Guest", score);
   const res = { clash: "c-res", memory: "m-res", odd: "o-res", maths: "q-res" }[game];
   if (r) $(res).textContent += r === "record" ? " · 🏆 New all-time record!" : " · your best ever!";
+  const q = iqFor(FQ.recKey(game), score);
+  if (q) $(res).textContent += ` · 🧠 Focus IQ ${q.iq} (${iqBand(q.iq)}, better than ${q.beat}% of ${q.n - 1} players)`;
 }
 const q = location.search.match(/[?&]room=(\d{6})/);
 if (q) { prefill = q[1]; go("clash"); }
