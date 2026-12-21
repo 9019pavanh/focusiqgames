@@ -1,3 +1,6 @@
 {
-  "projects": { "default": "bangalorefix" }
+  "projects": {
+    "default": "focusiq-games-db",
+    "hosting": "bangalorefix"
+  }
 }

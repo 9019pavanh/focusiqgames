@@ -62,12 +62,17 @@ focusiq/
 │   ├── records.js            ← all-time records and top 10
 │   ├── stickers.js           ← rank stickers after each room round
 │   ├── manifest.webmanifest, sw.js, icons/
-├── firebase.json             ← hosting settings
+├── firestore.rules           ← database security rules
+├── firebase.json             ← hosting and rules settings
 └── .firebaserc               ← Firebase project name
 ```
 
-The Firestore security rules for the `fqrooms` and `fqbest` collections are in the
-[bangalorefix](https://github.com/9019pavanh/bangalorefix) repository, because both apps share one Firebase project.
+**Database:** Focus IQ has its own Firebase project, `focusiq-games-db` (Firestore in asia-south1, Mumbai).
+Collections: `fqrooms` (rooms for the 4 games), `rooms` (Number Rush rooms) and `fqbest` (all-time records).
+Security rules are in `firestore.rules`.
+
+**Website:** the `focusiqgames` and `focusiq-games` hosting sites live in the `bangalorefix` project,
+so the address https://focusiqgames.web.app stays the same.
 
 ## Run locally
 
@@ -81,7 +86,8 @@ Open http://localhost:5173.
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase deploy --only hosting
+firebase deploy --only firestore:rules          # rules  → focusiq-games-db (default)
+firebase deploy --only hosting --project hosting # website → focusiqgames.web.app
 ```
 
 ## License

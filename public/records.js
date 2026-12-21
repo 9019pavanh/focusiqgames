@@ -3,7 +3,7 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, query, orderBy, limit, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const app = getApps()[0] || initializeApp({apiKey:"AIzaSyBW-j2ml52dsHTWQyE56Kj6TExGN4Ow49c",authDomain:"bangalorefix.firebaseapp.com",projectId:"bangalorefix",storageBucket:"bangalorefix.firebasestorage.app",messagingSenderId:"44283741029",appId:"1:44283741029:web:9bb24b1f0d176cfd59578c"});
+const app = getApps()[0] || initializeApp({apiKey:"AIzaSyDeAjouutvSWLmdohU-rmnY5IBg4mI8p3w",authDomain:"focusiq-games-db.firebaseapp.com",projectId:"focusiq-games-db",storageBucket:"focusiq-games-db.firebasestorage.app",messagingSenderId:"714868804990",appId:"1:714868804990:web:316062625cd5e43f80b72f"});
 const db = getFirestore(app);
 const lower = key => key.startsWith("nr-");
 const better = (key, a, b) => lower(key) ? a < b : a > b;

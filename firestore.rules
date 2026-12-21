@@ -1,0 +1,75 @@
+rules_version = '2';
+// Focus IQ database (project focusiq-games-db). No sign-in: anyone with a 6-digit room code can play.
+// Rules only check the shape of the data, and nothing can be deleted from the app.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Number Rush game rooms (Number Rush inside Focus IQ). No sign-in: anyone with a 6-digit code can join.
+    // Rules only check the shape of the data; rooms and players can never be deleted from the app.
+    function validRoom(d) {
+      return d.keys().hasOnly(["host", "status", "size", "mode", "seed", "round", "created"])
+        && d.host is string && d.host.size() <= 32
+        && d.status in ["lobby", "playing"] && d.mode in ["N", "L"]
+        && (!("size" in d) || (d.size is int && d.size >= 3 && d.size <= 10))
+        && d.seed is int && d.round is int && d.round >= 0 && d.round < 10000;
+    }
+    function validPlayer(d) {
+      return d.keys().hasOnly(["name", "joined", "round", "time", "wrong"])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.round is int && d.round >= 0
+        && (d.time == null || (d.time is number && d.time > 0 && d.time < 3600))
+        && d.wrong is int && d.wrong >= 0 && d.wrong < 10000;
+    }
+    match /rooms/{code} {
+      allow read: if true;
+      allow create: if code.matches("[0-9]{6}") && validRoom(request.resource.data);
+      allow update: if validRoom(request.resource.data) && request.resource.data.host == resource.data.host;
+      match /players/{pid} {
+        allow read: if true;
+        allow create, update: if pid.matches("[a-z0-9]{8,24}") && validPlayer(request.resource.data);
+      }
+    }
+
+    // Focus IQ game rooms (focusiqgames.web.app): same idea as Number Rush, with a score per player.
+    function validFqRoom(d) {
+      return d.keys().hasOnly(["host", "game", "status", "seed", "round", "created"])
+        && d.host is string && d.host.size() <= 32
+        && d.game in ["clash", "memory", "odd", "maths"] && d.status in ["lobby", "playing"]
+        && d.seed is int && d.round is int && d.round >= 0 && d.round < 10000;
+    }
+    function validFqPlayer(d) {
+      return d.keys().hasOnly(["name", "joined", "round", "score"])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.round is int && d.round >= 0
+        && (d.score == null || (d.score is int && d.score >= 0 && d.score < 10000));
+    }
+    match /fqrooms/{code} {
+      allow read: if true;
+      allow create: if code.matches("[0-9]{6}") && validFqRoom(request.resource.data);
+      allow update: if validFqRoom(request.resource.data) && request.resource.data.host == resource.data.host
+        && request.resource.data.game == resource.data.game;
+      match /players/{pid} {
+        allow read: if true;
+        allow create, update: if pid.matches("[a-z0-9]{8,24}") && validFqPlayer(request.resource.data);
+      }
+    }
+
+    // All-time bests (Focus IQ). Only a better score can replace a player's best.
+    // Number Rush keys (nr-N-5 etc.) keep the lowest time; the others keep the highest score.
+    function validRecord(d) {
+      return d.keys().hasOnly(["name", "value", "at"])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.value is number && d.value > 0 && d.value < 10000;
+    }
+    // Each player's own best for each game (and each Number Rush grid size), for the all-time top 10.
+    match /fqbest/{key}/p/{pid} {
+      allow read: if true;
+      allow create: if key.matches("(clash|memory|odd|maths|nr-[NL]-([3-9]|10))") && pid.matches("[a-z0-9]{8,24}")
+        && validRecord(request.resource.data);
+      allow update: if validRecord(request.resource.data)
+        && ((key.matches("nr-.*") && request.resource.data.value < resource.data.value)
+          || (!key.matches("nr-.*") && request.resource.data.value > resource.data.value)
+          || (request.resource.data.value == resource.data.value && request.resource.data.name != resource.data.name));
+    }
+
+  }
+}
