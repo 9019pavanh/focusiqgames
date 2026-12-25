@@ -4,8 +4,10 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, s
 
 const app = initializeApp({apiKey:"AIzaSyDeAjouutvSWLmdohU-rmnY5IBg4mI8p3w",authDomain:"focusiq-games-db.firebaseapp.com",projectId:"focusiq-games-db",storageBucket:"focusiq-games-db.firebasestorage.app",messagingSenderId:"714868804990",appId:"1:714868804990:web:316062625cd5e43f80b72f"});
 const db = getFirestore(app);
-import { watchRecord, tryRecord, iqCard, IQ_CSS } from "/records.js";
+import { watchRecord, tryRecord } from "/records.js";
+import { iqCard, iqInfo, IQ_CSS } from "/iq.js";
 document.head.insertAdjacentHTML("beforeend", `<style>${IQ_CSS}</style>`);
+document.getElementById("levels-info").innerHTML = iqInfo();
 import { sticker, ranks, medal } from "/stickers.js";
 const RFMT = { clash: v => v + " correct", memory: v => "level " + v, odd: v => v + " found", maths: v => v + " correct", arrow: v => v + " correct", nback: v => v + " points" };
 let watched = null;
@@ -118,24 +120,24 @@ async function startRound(){
   $(START[game]).onclick();
   $(START[game]).classList.add("hide");
 }
-FQ.onEnd = (game, score) => {
-  checkRecord(game, score);
+FQ.onEnd = (game, score, wrong = 0) => {
+  checkRecord(game, score, wrong);
   if (!code || !R || game !== R.game || sent >= played) return;
   sent = played;
   $(START[game]).classList.add("hide");
   setDoc(doc(db, "fqrooms", code, "players", pid), { round: played, score: Math.max(0, Math.min(9999, score | 0)) }, { merge: true }).catch(() => { err = "Score not saved. Check your internet."; draw(); });
 };
 
-async function checkRecord(game, score){
+async function checkRecord(game, score, wrong){
+  const res = { clash: "c-res", memory: "m-res", odd: "o-res", maths: "q-res", arrow: "a-res", nback: "n-res" }[game];
+  const card = iqCard(FQ.recKey(game), score, wrong), id = "iq-" + game;
+  $(id)?.remove();
+  if (card) $(res).insertAdjacentHTML("afterend", `<div id="${id}">${card}</div>`);
   if (!(score > 0)) return;
   let name = localStorage.fqName || localStorage.nrName || "";
   if (!name) { name = (prompt("Your name for the all-time leaderboard:") || "").trim().slice(0, 20); if (name) localStorage.fqName = name; }
   const r = await tryRecord(FQ.recKey(game), name || "Guest", score);
-  const res = { clash: "c-res", memory: "m-res", odd: "o-res", maths: "q-res", arrow: "a-res", nback: "n-res" }[game];
   if (r) $(res).textContent += r === "record" ? " · 🏆 New all-time record!" : " · your best ever!";
-  const card = iqCard(FQ.recKey(game), score), id = "iq-" + game;
-  $(id)?.remove();
-  if (card) $(res).insertAdjacentHTML("afterend", `<div id="${id}">${card}</div>`);
 }
 const q = location.search.match(/[?&]room=(\d{6})/);
 if (q) { prefill = q[1]; go("clash"); }

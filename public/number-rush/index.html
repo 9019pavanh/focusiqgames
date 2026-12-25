@@ -118,7 +118,8 @@ ol.board li:last-child{border-bottom:0}
 </main>
 
 <script type="module">
-import { watchRecord, tryRecord, iqCard, IQ_CSS } from "/records.js";
+import { watchRecord, tryRecord } from "/records.js";
+import { iqCard, IQ_CSS } from "/iq.js";
 document.head.insertAdjacentHTML("beforeend", `<style>${IQ_CSS}</style>`);
 import { sticker, ranks, medal } from "/stickers.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -143,12 +144,12 @@ const recKey = (m, n) => "nr-" + m + "-" + n;
 const recTitle = n => n + " × " + n;
 let recShown = "";
 function showRec(m, n){ if (recShown === recKey(m, n)) return; recShown = recKey(m, n); watchRecord(recKey(m, n), $("recLine"), fmt, recTitle(n)); watchRecord(recKey(m, n), $("recLobby"), fmt, recTitle(n)); }
-async function saveRec(m, n, t){
+async function saveRec(m, n, t, wrong){
+  $("iq-nr")?.remove();
+  const card = iqCard(recKey(m, n), Math.round(t * 100) / 100, wrong);
+  if (card) $("doneMsg").insertAdjacentHTML("afterend", `<div id="iq-nr">${card}</div>`);
   const r = await tryRecord(recKey(m, n), localStorage.nrName || "Guest", Math.round(t * 100) / 100);
   if (r) $("doneMsg").textContent += r === "record" ? " · 🏆 New all-time record for " + recTitle(n) + "!" : " · your best ever on " + recTitle(n) + "!";
-  $("iq-nr")?.remove();
-  const card = iqCard(recKey(m, n), Math.round(t * 100) / 100);
-  if (card) $("doneMsg").insertAdjacentHTML("afterend", `<div id="iq-nr">${card}</div>`);
 }
 
 function needName(){
@@ -213,7 +214,7 @@ function playSolo(){
   $("bestLine").textContent = soloSize() + " × " + soloSize() + (best ? " · your best: " + fmt(+best) : "");
   showRec(soloMode, soloSize());
   countdown(() => startBoard(soloMode, soloSize(), Math.floor(Math.random() * 1e9), (t, w) => {
-    saveRec(soloMode, soloSize(), t);
+    saveRec(soloMode, soloSize(), t, w);
     const prev = localStorage[key]; const nb = !prev || t < +prev; if (nb) localStorage[key] = t;
     $("doneMsg").textContent = (nb ? "New best! " : "") + fmt(t) + " with " + w + " wrong";
     $("doneMsg").classList.remove("hide"); $("again").classList.remove("hide");
@@ -290,7 +291,7 @@ function onRoom(){
     show("game"); $("bestLine").textContent = "Round " + r + " · " + (roomData.size || 5) + " × " + (roomData.size || 5);
     showRec(roomData.mode, roomData.size || 5);
     countdown(() => startBoard(roomData.mode, roomData.size || 5, (roomData.seed ^ seedOf(pid)) >>> 0, async (t, w) => {
-      saveRec(roomData.mode, roomData.size || 5, t);
+      saveRec(roomData.mode, roomData.size || 5, t, w);
       $("doneMsg").textContent = "Finished: " + fmt(t) + " with " + w + " wrong"; $("doneMsg").classList.remove("hide"); $("toBoard").classList.remove("hide");
       try { await updateDoc(doc(db, "rooms", room, "players", pid), { round: r, time: Math.round(t * 100) / 100, wrong: w }); } catch (e) {}
       setTimeout(() => { if (room) show("lobby"); }, 1500);

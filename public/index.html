@@ -130,6 +130,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
       <span class="gb" id="b-nback"></span>
     </button>
   </div>
+  <div id="levels-info"></div>
 </section>
 
 <div class="panel">
@@ -289,17 +290,17 @@ $("m-grid").onclick = e => {
 $("m-start").onclick = () => { if (!FQ.room) RNG = Math.random; mLevel = 1; $("m-res").textContent = ""; $("m-start").classList.add("hide"); mRound(); stopAll = () => { clearTimeout(mTimeout); mOn = false; $("m-start").classList.remove("hide"); }; };
 
 /* ---- Odd One Out ---- */
-let oScore, oOdd, oOn = false;
+let oScore, oOdd, oWrong, oOn = false;
 function oRound(){
   const size = Math.min(3 + Math.floor(oScore / 3), 6), n = size * size; oOdd = rnd(n);
   const h = rnd(360), s = 55 + rnd(20), l = 45 + rnd(10), d = Math.max(6, 22 - oScore);
   $("o-grid").style.gridTemplateColumns = `repeat(${size}, 1fr)`;
   $("o-grid").innerHTML = Array.from({length: n}, (_, i) => `<button data-i="${i}" aria-label="Tile ${i + 1}" style="background:hsl(${h} ${s}% ${i === oOdd ? l + d : l}%)"></button>`).join("");
 }
-$("o-grid").onclick = e => { const b = e.target.closest("button"); if (!b || !oOn) return; const ok = +b.dataset.i === oOdd; if (ok) { oScore++; $("o-score").textContent = oScore; oRound(); } else flash(b, false); };
+$("o-grid").onclick = e => { const b = e.target.closest("button"); if (!b || !oOn) return; const ok = +b.dataset.i === oOdd; if (ok) { oScore++; $("o-score").textContent = oScore; oRound(); } else { oWrong++; flash(b, false); } };
 $("o-start").onclick = () => { if (!FQ.room) RNG = Math.random;
-  oScore = 0; oOn = true; $("o-score").textContent = 0; $("o-res").textContent = ""; $("o-start").classList.add("hide"); oRound();
-  stopAll = timer(30, $("o-time"), () => { oOn = false; const nb = best("odd", oScore); $("o-res").textContent = oScore + " found" + (nb ? " · new best!" : ""); $("o-start").textContent = "Play again"; $("o-start").classList.remove("hide"); FQ.onEnd("odd", oScore); });
+  oScore = 0; oWrong = 0; oOn = true; $("o-score").textContent = 0; $("o-res").textContent = ""; $("o-start").classList.add("hide"); oRound();
+  stopAll = timer(30, $("o-time"), () => { oOn = false; const nb = best("odd", oScore); $("o-res").textContent = oScore + " found" + (nb ? " · new best!" : ""); $("o-start").textContent = "Play again"; $("o-start").classList.remove("hide"); FQ.onEnd("odd", oScore, oWrong); });
 };
 
 /* ---- Quick Maths ---- */

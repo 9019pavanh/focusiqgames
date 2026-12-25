@@ -21,7 +21,7 @@
 - **Play with friends:** host a room and share its 6-digit code or link. Everyone gets the **same puzzle** in each round, and a room-only leaderboard shows who won.
 - **Rank stickers:** after each room round, every player sees a drawn sticker for their place: a person lifting a trophy for 1st, medals for 2nd and 3rd, encouragement in the middle, and a crying person under a rain cloud for last.
 - **All-time records:** every game shows the current record holder ("beat it!") and an all-time top 10.
-- **Your IQ level:** when a game ends, a result card with an emoji shows your IQ level. It compares your score with everyone who has played that game. It is a fun game score, not a real IQ test.
+- **Your IQ level:** when a game ends, a result card shows your IQ level, from "Keep practising" to "Advanced intelligent". Every game has a set average (30 seconds for Number Rush 5 × 5), and an average result is IQ 100. Mistakes lower it. The averages are in `public/iq.js`. It is a fun game score, not a real IQ test.
 - **Installable (PWA):** add it to the home screen on Android or iPhone; it opens like an app.
 - **No sign-up:** players just type a name.
 
